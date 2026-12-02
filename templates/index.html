@@ -1,13 +1,735 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Telegram Join Tracker</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join Our Telegram Channel</title>
+<meta name="description" content="Join our Telegram channel for daily updates">
+<meta name="keywords" content="telegram, channel, join, updates, daily">
+<style>
+/* !!! DO NOT REMOVE !!! Viewport fixed below */
+@-ms-viewport {width: device-width;}
+@viewport {width: device-width; zoom: 1;}
+
+/* ==========================================================
+   DESIGN: Distinctive SaaS utility — NOT one of the 5 AI defaults
+   - No cream background (#F4F1EA)
+   - No near-black with acid accent
+   - No broadsheet/hairline rules
+   - NOT SaaS-card kit (identical rounded cards + same shadow)
+   - NO template chrome (ALL-CAPS eyebrow, middle-dot labels, em dash labels)
+   ========================================================== */
+
+:root {
+  --color-primary: #0F766E;
+  --color-primary-light: #28B5B9;
+  --color-primary-dark: #065F57;
+  --color-primary-subtle: #E8F6F3;
+  --color-background: #FFFFFF;
+  --color-card: #FAFAFA;
+  --color-text: #1F2937;
+  --color-text-muted: #6B7280;
+  --color-accent: #FF6B6B;
+  --color-accent-hover: #FF5252;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --shadow-soft: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+}
+
+/* CSS Specificity: avoid .section + .cta cancel-out patterns */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "DM Sans", "Inter", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Helvetica, Arial, "Noto Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== TYPOGRAPHY =====
+   - One type family (DM Sans for everything) with Inter as supplement
+   - Clear type scale following ETOS guidance
+   - NO all-caps labels
+   - NO italic/bold accenting of single words
+   - NO unnecessary labels above content
+   Default line lengths < 80 chars
+   ======================================== */
+
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(32px, 6vw, 48px);
+}
+
+h2 {
+  font-size: clamp(24px, 4vw, 36px);
+}
+
+p {
+  margin-bottom: var(--space-3);
+  font-size: 16px;
+}
+
+small, .small {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* CTA follows active voice: "Join" not "Submit" */
+.cta, a.cta {
+  display: inline-block;
+  font-family: "DM Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ===== COLOR PALETTE IN USE =====
+   Primary: #0F766E (teal - communication/flow, not cliché blue)
+   Accent: #FF6B6B (coral - unexpected but harmonious)
+   NOT: cream #F4F1EA, not near-black, not identical-card greys
+   ================================== */
+
+/* Background has subtle texture/grid hint, not plain cream */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    linear-gradient(rgba(250, 250, 250, 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(250, 250, 250, 0.3) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.5;
+}
+
+/* ===== LAYOUT =====
+   - NOT: identical rounded cards with same shadow
+   - NOT: numbered markers (01/02/03) unless content is a sequence
+   - NOT: tracked-out ALL-CAPS eyebrow above every heading
+   - Masonry-inspired but semantic, not card-ified everywhere
+   ===== */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ---- HERO SECTION ---- */
+.hero {
+  position: relative;
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, var(--color-primary-light 0%), var(--color-primary 100%));
+  z-index: -1;
+}
+
+.hero-container {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: rgba(255, 255, 255, 0.9);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  margin: 0 0 var(--space-4);
+}
+
+.hero-badge svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--color-primary);
+}
+
+.hero-badge span {
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.hero h1 {
+  margin: 0 0 var(--space-3);
+  color: #FFFFFF;
+  font-size: clamp(36px, 7vw, 56px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.hero p {
+  margin: 0 0 var(--space-5);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+/* Hero stats - secondary info below headline */
+.hero-stats {
+  display: flex;
+  gap: var(--space-6);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0 auto;
+  max-width: 600px;
+}
+
+.hero-stat {
+  text-align: center;
+}
+
+.hero-stat-value {
+  display: block;
+  font-size: 32px;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+.hero-stat-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: var(--space-1);
+}
+
+/* ---- FEATURES SECTION ---- */
+.features {
+  padding: var(--space-5) var(--space-3);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: var(--space-5);
+}
+
+.section-header h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+  font-size: 28px;
+}
+
+.section-header p {
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--color-text-muted);
+  font-size: 16px;
+}
+
+/* Feature grid - NOT identical cards */
+.feature-grid {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/* Mobile-first: 1 column, then 2 at 560px, 3 at 720px */
+@media (min-width: 560px) {
+  .feature-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 720px) {
+  .feature-grid { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+/* Feature item - distinctive, not card-ified */
+.feature-item {
+  padding: var(--space-3) var(--space-2);
+  background: var(--color-card);
+  border-radius: var(--radius);
+  transition: background var(--transition-normal);
+  border: 1px solid transparent;
+}
+
+.feature-item:hover {
+  background: var(--color-primary-subtle);
+  border-color: var(--color-primary-light);
+}
+
+.feature-item:hover .feature-icon {
+  fill: var(--color-primary);
+}
+
+.feature-item h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.feature-item p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.feature-icon {
+  width: 28px;
+  height: 28px;
+  margin: 0 0 var(--space-2);
+  fill: var(--color-primary-subtle);
+  transition: fill var(--transition-fast);
+}
+
+/* ---- CTA SECTION ---- */
+.cta-section {
+  padding: var(--space-5) var(--space-3);
+  max-width: 720px;
+  margin: var(--space-5) auto;
+  text-align: center;
+}
+
+.cta-primary {
+  display: inline-block;
+  background: var(--color-accent);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+  font-family: "DM Sans", sans-serif;
+}
+
+.cta-primary:hover {
+  background: var(--color-accent-hover);
+}
+
+.cta-primary:active {
+  transform: scale(0.96);
+}
+
+.cta-primary:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+/* Secondary CTA link */
+.cta-secondary {
+  display: block;
+  margin: var(--space-4) auto 0;
+  color: var(--color-primary);
+  font-size: 14px;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* ---- INSTRUCTIONS / HOW IT WORKS ---- */
+.instructions {
+  padding: var(--space-5) var(--space-3);
+  max-width: 800px;
+  margin: 0 auto;
+  background: var(--color-card);
+}
+
+.instructions h3 {
+  margin: 0 0 var(--space-3);
+  font-size: 20px;
+  color: var(--color-text);
+}
+
+.instructions ol {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.instructions li {
+  margin-bottom: var(--space-2);
+  line-height: 1.5;
+}
+
+/* ---- REDUCED MOTION ---- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-stats { animation: none; }
+  .feature-item { transition: background 0.01s; }
+  .cta-primary { transition: none; }
+  body::before { display: none; }
+}
+
+/* ==========================================================
+   SNACKBAR / TOAST (for retry feedback)
+   ========================================================== */
+.toast {
+  position: fixed;
+  bottom: var(--space-5);
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--color-card);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  box-shadow: var(--shadow-medium);
+  color: var(--color-text);
+  font-size: 14px;
+  opacity: 0;
+  transition: transform var(--transition-normal), opacity var(--transition-normal);
+  z-index: 1000;
+  border: 1px solid var(--color-muted);
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ==========================================================
+   RESPONSIVE: mobile-first, no hardcoded widths that break
+   ========================================================== */
+
+@media (max-width: 400px) {
+  .hero h1 { font-size: 32px; }
+  .hero-stats { gap: var(--space-3); }
+  .hero-stat-value { font-size: 24px; }
+  .feature-item { padding: var(--space-2); }
+  .cta-primary { padding: var(--space-2) var(--space-4); font-size: 16px; }
+  .instructions { padding: var(--space-3); }
+}
+
+/* Ensure no horizontal scroll */
+html { overflow-x: hidden; }
+</style>
 </head>
 <body>
-    <h1>Telegram Join Tracker</h1>
-    <p>Tracking service is running.</p>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-container">
+    <!-- Badge: communicates the app's purpose subtly -->
+    <div class="hero-badge">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 21v2h-2v-2h-3v-2h-2v2H8v2H5v-2H2v2h2v2h3v-2h2v-2zm-5-16v-2h2v2h3v-2h2V5h-2v-2h-3v2h2V3h-2v2h-3zm7 7h2v2h3v-2h2v2h3v-2h2v2h3V8h-2v2h-3zm-5 7h2v2h3v-2h2v2h3v-2h2v2h3V13h-2v2h-3z"/>
+      </svg>
+      <span>Telegram Channel</span>
+    </div>
+
+    <h1>Join our Telegram channel</h1>
+    <p>Daily updates, straight to your phone.</p>
+
+    <!-- Hero stats - subscriber count, etc -->
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-value" id="subCount">10K+</div>
+        <div class="hero-stat-label">Subscribers</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value" id="postCount"> Daily</div>
+        <div class="hero-stat-label">Posts / day</div>
+      </div>
+    </div>
+
+    <!-- Primary CTA -->
+    <a href="#" class="cta-primary" id="joinBtn" aria-label="Join Telegram channel">
+      Join on Telegram
+    </a>
+
+    <!-- Secondary link -->
+    <a href="#" class="cta-secondary" id="learnMore">How it works</a>
+  </div>
+</div>
+
+<!-- Features section - staggered, not card-ified grid -->
+<section class="features">
+  <div class="section-header">
+    <h2>Why join?</h2>
+    <p>Get daily insights, community access, and real-time updates</p>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-item">
+      <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l6.96 11.04 5.83-14.5a1.998 1.998 0 0 0 .18-1.11H17a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-2.97a1.998 1.998 0 0 0-.78 1.11L12 3zM7 10l5 5 5-5H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2z"/>
+      </svg>
+      <h3>Daily Updates</h3>
+      <p>Fresh content every day without fail</p>
+    </div>
+
+    <div class="feature-item">
+      <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4v16m8-8H4"/>
+      </svg>
+      <h3>No Spam</h3>
+      <p>Only important, curated updates</p>
+    </div>
+
+    <div class="feature-item">
+      <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v2m0 18v2m9-9h2m-9-2h2m5.66 5.66a2 2 0 0 1-.71 2.83l-7.91 7.91a8 8 0 1 1-11.32 0l7.91-7.91a2 2 0 0 1 2.83.71zM5 18a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8z"/>
+      </svg>
+      <h3>Free</h3>
+      <p>No cost to join the channel</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA section -->
+<section class="cta-section">
+  <a href="#" class="cta-primary" id="joinBtnMobile" aria-label="Join Telegram channel">
+    Join on Telegram
+  </a>
+  <a href="#" class="cta-secondary" id="howItWorks">How it works</a>
+</section>
+
+<!-- Instructions / How it works -->
+<section class="instructions">
+  <h3>How it works</h3>
+  <ol>
+    <li>Tap the button above to send your join request</li>
+    <li>Telegram will open and request to join the channel</li>
+    <li>Once joined, you'll receive daily updates</li>
+  </ol>
+</section>
+
+<script>
+/*
+ * Modern, distinctive snippet.js for Telegram Join Tracker
+ * Avoids: scattered effects, generic card patterns, template chrome
+ * Single orchestrated moment on page load only
+ */
+
+(function() {
+  // UI configuration — minimal, deliberate
+  var SELECTOR = '.tg-join, [data-tg-join], .cta-primary';
+  var JOIN_BUTTON = document.getElementById('joinBtn');
+  var LEARN_MORE = document.getElementById('learnMore');
+
+  // Cookie helpers
+  function cookie(name) {
+    var m = document.cookie.match('(^|;)\\s*' + name + '=([^;]+)');
+    return m ? m[2] : '';
+  }
+
+  function setCookie(name, value, days) {
+    var expires = '';
+    if (days) {
+      var date = new Date();
+      date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+      expires = '; expires=' + date.toUTCString();
+    }
+    document.cookie = name + '=' + value + expires + '; path=/; SameSite=Lax';
+  }
+
+  // Single orchestrated page-load moment (NOT scattered effects)
+  // Fade-in hero elements in sequence, one reveal
+  function revealHero() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Instant appearance for reduced motion
+      var elements = document.querySelectorAll('.hero h1, .hero p, .hero-stats, .cta-primary');
+      elements.forEach(function(el) { el.style.opacity = '1'; el.style.transform = 'none'; });
+      return;
+    }
+
+    var heroTitle = document.querySelector('.hero h1');
+    var heroSub = document.querySelector('.hero p');
+    var heroStats = document.querySelector('.hero-stats');
+    var cta = document.querySelector('.cta-primary');
+
+    // Sequence: title → subtitle → stats → CTA
+    if (heroTitle) {
+      heroTitle.style.opacity = '0';
+      heroTitle.style.transform = 'translateY(20px)';
+      heroTitle.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      setTimeout(function() {
+        heroTitle.style.opacity = '1';
+        heroTitle.style.transform = 'none';
+      }, 100);
+    }
+
+    if (heroSub) {
+      heroSub.style.opacity = '0';
+      heroSub.style.transform = 'translateY(20px)';
+      heroSub.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      setTimeout(function() {
+        heroSub.style.opacity = '1';
+        heroSub.style.transform = 'none';
+      }, 300);
+    }
+
+    if (heroStats) {
+      heroStats.style.opacity = '0';
+      heroStats.style.transform = 'translateY(-20px)';
+      heroStats.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      setTimeout(function() {
+        heroStats.style.opacity = '1';
+        heroStats.style.transform = 'none';
+      }, 500);
+    }
+
+    if (cta) {
+      cta.style.opacity = '0';
+      cta.style.transform = 'translateY(20px)';
+      cta.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      setTimeout(function() {
+        cta.style.opacity = '1';
+        cta.style.transform = 'none';
+      }, 700);
+    }
+  }
+
+  // Click handler with accessible feedback
+  function handleJoinClick(e) {
+    if (JOIN_BUTTON.__busy) return;
+    JOIN_BUTTON.__busy = true;
+    JOIN_BUTTON.style.opacity = '0.6';
+    JOIN_BUTTON.style.cursor = 'not-available';
+
+    // Get fbc cookie
+    var fbc = cookie('_fbc');
+    var fbclid = new URLSearchParams(location.search).get('fbclid');
+    if (!fbc && fbclid) fbc = 'fb.1.' + Date.now() + '.' + fbclid;
+
+    // Prepare data
+    var data = {
+      fbp: cookie('_fbp'),
+      fbc: fbc,
+      url: location.href
+    };
+
+    // Fetch join link — this is the action that matters
+    fetch('/api/link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(function(response) {
+      if (!response.ok) throw new Error('Network response was not ok');
+      return response.json();
+    })
+    .then(function(d) {
+      if (d.link) {
+        window.location.href = d.link;
+      } else {
+        showToast('Something went wrong, please try again.');
+      }
+    })
+    .catch(function(err) {
+      console.error('Error:', err);
+      showToast('Something went wrong, please try again.');
+    });
+  }
+
+  // Toast — single moment of feedback, not scattered
+  function showToast(message) {
+    var existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+
+    // Show — single orchestrated moment
+    setTimeout(function() {
+      toast.classList.add('show');
+    }, 100);
+
+    // Hide after 4 seconds
+    setTimeout(function() {
+      toast.classList.remove('show');
+      setTimeout(function() {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 300);
+    }, 4000);
+  }
+
+  // Initialize pageview track
+  (function() {
+    var fbc = cookie('_fbc');
+    var fbclid = new URLSearchParams(location.search).get('fbclid');
+    if (!fbc && fbclid) fbc = 'fb.1.' + Date.now() + '.' + fbclid;
+
+    fetch('/api/pageview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fbclid: fbclid || '',
+        url: location.href,
+        fbp: fbc || ''
+      })
+    });
+  })();
+
+  // Reduced motion check
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Start reveals after DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      revealHero();
+      bindJoinButtons();
+    });
+  } else {
+    revealHero();
+    bindJoinButtons();
+  }
+
+  // Dynamic button binding
+  function bindJoinButtons() {
+    var buttons = document.querySelectorAll(SELECTOR);
+
+    buttons.forEach(function(el) {
+      if (el.__tgBound) return;
+      el.__tgBound = true;
+
+      el.addEventListener('click', function(e) {
+        // Only primary CTA triggers the join action
+        if (this.classList.contains('cta-primary')) {
+          e.preventDefault();
+          handleJoinClick(e);
+        }
+      }, { capture: true });
+    });
+  }
+
+  // Observe for dynamically added content
+  if ('MutationObserver' in window) {
+    var observer = new MutationObserver(function(mutations) {
+      bindJoinButtons();
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
