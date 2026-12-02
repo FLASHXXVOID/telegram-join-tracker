@@ -3,7 +3,7 @@ from flask import Flask, request, jsonify, render_template, abort, Response
 
 app = Flask(__name__)
 
-# Config: try environment variables first, fall back to .env file
+# CONFIG: try environment variables first, fall back to .env file
 def _get_env(key, default=None):
     """Read from environment variable, fall back to .env file."""
     val = os.environ.get(key, default)
@@ -57,7 +57,7 @@ DB = _get_env("DB_PATH") or os.environ.get("DB_PATH", "tracker.db")
 # Example: https://mypage.com,https://www.mypage.com   (use * to allow all, not recommended)
 ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in _get_env("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
-# Permanent link configuration
+# PERMANENT LINK SETTING
 PERMANENT_INVITE_LINK = _get_env("PERMANENT_INVITE_LINK") or os.environ.get("PERMANENT_INVITE_LINK")
 
 TG = f"https://api.telegram.org/bot{BOT_TOKEN}"
@@ -85,16 +85,16 @@ def init_db():
         if "sent_to_meta" not in cols:
             con.execute("ALTER TABLE joins ADD COLUMN sent_to_meta INTEGER DEFAULT 0")
         # landing page views (for the funnel)
-        con.execute("""CREATE TABLE IF NOT EXISTS pageviews(
+        con.execute("""CREATE TABLE IF NOT exists pageviews(
             id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER,
             has_fbclid INTEGER DEFAULT 0, url TEXT)""")
         # current status of every person: pending / member / left / removed
-        con.execute("""CREATE TABLE IF NOT EXISTS members(
+        con.execute("""CREATE TABLE IF NOT exists members(
             tg_user_id INTEGER PRIMARY KEY, name TEXT, username TEXT,
             status TEXT, source, requested_at INTEGER, joined_at INTEGER,
             left_at INTEGER, updated INTEGER)""")
         # every change of status, newest first in the history list
-        con.execute("""CREATE TABLE IF NOT EXISTS member_events(
+        con.execute("""CREATE TABLE IF NOT exists member_events(
             id INTEGER PRIMARY KEY AUTOINCREMENT, tg_user_id INTEGER, name TEXT,
             username TEXT, event TEXT, source TEXT, created INTEGER)""")
         # log of every event sent to Meta
@@ -219,7 +219,7 @@ def webhook():
         status = "pending"
         with db() as con:
             con.execute("INSERT INTO joins(tg_user_id,invite_link,created,matched,sent_to_meta) VALUES(?,?,?,?,?)",
-                        (user_id, link, now, 1 if visit else 0, 1 if sent else 0))
+                (user_id, link, now, 1 if visit else 0, 1 if sent else 0))
             con.execute("""INSERT INTO members(tg_user_id,name,username,status,source,requested_at,updated)
                            VALUES(?,?,?,?,?)
                            ON CONFLICT(tg_user_id) DO UPDATE SET name=excluded.name, username=excluded.username,
@@ -380,362 +380,30 @@ def landing():
     return render_template("index.html", pixel_id=PIXEL_ID)
 
 
-@app.get("/config")
-def config():
-    if request.method == "POST":
-        saved = []
-        for key in ["BOT_TOKEN", "CHANNEL_ID", "PIXEL_ID", "CAPI_TOKEN",
-                     "PUBLIC_URL", "WEBHOOK_SECRET", "SETUP_KEY",
-                     "ALLOWED_ORIGINS", "TEST_EVENT_CODE", "AUTO_APPROVE", "COUNT_REPEAT",
-                     "PERMANENT_INVITE_LINK"]:
-            val = request.form.get(key, "").strip()
-            _save_env(key, val)
-            saved.append(key)
+@app.get("/report")
+def report():
+    if request.args.get("key") != SETUP_KEY:
+        abort(403)
+    return render_template("report.html", key=request.args.get("key"))
 
-        global BOT_TOKEN, CHANNEL_ID, PIXEL_ID, CAPI_TOKEN, PUBLIC_URL
-        global WEBHOOK_SECRET, SETUP_KEY, TEST_EVENT_CODE, AUTO_APPROVE
-        global COUNT_REPEAT, DB, ALLOWED_ORIGINS, PERMANENT_INVITE_LINK
 
-        BOT_TOKEN = _get_env("BOT_TOKEN") or os.environ.get("BOT_TOKEN") or "test-token"
-        CHANNEL_ID = _get_env("CHANNEL_ID") or os.environ.get("CHANNEL_ID") or "-1001234567890"
-        PIXEL_ID = _get_env("PIXEL_ID") or os.environ.get("PIXEL_ID") or "test-pixel-id"
-        CAPI_TOKEN = _get_env("CAPI_TOKEN") or os.environ.get("CAPI_TOKEN") or "test-capi-token"
-        PUBLIC_URL = _get_env("PUBLIC_URL") or os.environ.get("PUBLIC_URL", "").rstrip("/") or "https://yourdomain.com"
-        WEBHOOK_SECRET = _get_env("WEBHOOK_SECRET") or os.environ.get("WEBHOOK_SECRET", "change-me")
-        SETUP_KEY = _get_env("SETUP_KEY") or os.environ.get("SETUP_KEY", "change-me-too")
-        TEST_EVENT_CODE = _get_env("TEST_EVENT_CODE") or os.environ.get("TEST_EVENT_CODE", "")
-        AUTO_APPROVE = _get_env("AUTO_APPROVE", "false").lower() == "true"
-        COUNT_REPEAT = _get_env("COUNT_REPEAT", "true").lower() == "true"
-        DB = _get_env("DB_PATH") or os.environ.get("DB_PATH", "tracker.db")
-        ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in _get_env("ALLOWED_ORIGINS", "").split(",") if o.strip()]
-        PERMANENT_INVITE_LINK = _get_env("PERMANENT_INVITE_LINK") or os.environ.get("PERMANENT_INVITE_LINK")
+@app.get("/setup")
+def setup():
+    """Open once after deploying: /setup?key=SETUP_KEY registers the Telegram webhook."""
+    if request.args.get("key") != SETUP_KEY:
+        abort(403)
+    r = requests.post(f"{TG}/setWebhook", json={
+        "url": f"{PUBLIC_URL}/telegram/webhook",
+        "secret_token": WEBHOOK_SECRET,
+        "allowed_updates": ["chat_join_request", "chat_member"],
+    }, timeout=15)
+    return r.json()
 
-        global TG
-        TG = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
-        permanent_checked = PERMANENT_INVITE_LINK != ''
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok"})
 
-        return '''<!DOCTYPE html>
-    <html lang="en">
-    <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>API Configuration - Telegram Join Tracker</title>
-    <style>
-    @-ms-viewport {{width: device-width;}}
-    @viewport {{width: device-width; zoom: 1;}}
 
-    :root {{
-      --color-primary: #0F766E;
-      --color-primary-light: #28B5B9;
-      --color-primary-dark: #065F57;
-      --color-primary-subtle: #E8F6F3;
-      --color-background: #FFFFFF;
-      --color-card: #FAFAFA;
-      --color-text: #1F2937;
-      --color-text-muted: #6B7280;
-      --color-accent: #FF6B6B;
-      --color-accent-hover: #FF5252;
-      --color-success: #22C55E;
-      --color-warning: #F59E0B;
-      --color-error: #EF4444;
-      --radius: 10px;
-      --radius-sm: 6px;
-      --space-1: 4px;
-      --space-2: 8px;
-      --space-3: 16px;
-      --space-4: 24px;
-      --space-5: 32px;
-      --shadow-soft: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-      --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-      --transition-fast: 0.15s ease;
-      --transition-normal: 0.25s ease;
-    }}
-
-    * {{ box-sizing: border-box; }}
-
-    body {{
-      font-family: "DM Sans", "Inter", -apple-system, BlinkMacSystemFont,
-        "Segoe UI", Helvetica, Arial, "Noto Sans", sans-serif;
-      font-size: 16px;
-      line-height: 1.5;
-      color: var(--color-text);
-      background: var(--color-background);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }}
-
-    h1, h2, h3, h4, h5, h6 {{
-      margin-top: 0;
-      font-weight: 700;
-      line-height: 1.2;
-    }}
-
-    h1 {{ font-size: 28px; }}
-    h2 {{ font-size: 20px; }}
-    p {{ margin-bottom: var(--space-3); }}
-
-    .cta, button.cta, a.cta {{
-      display: inline-block;
-      font-family: "DM Sans", sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-    }}
-
-    a:focus-visible, button:focus-visible, input:focus-visible, .form-group:focus-visible {{
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
-    }}
-
-    @media (prefers-reduced-motion: reduce) {{
-      *, *::before, *::after {{
-        animation-duration: 0s !important;
-        transition-duration: 0s !important;
-      }}
-    }}
-
-    .header {{
-      padding: var(--space-5) var(--space-3);
-      text-align: center;
-      background: var(--color-primary);
-      color: #FFFFFF;
-    }}
-
-    .header h1 {{
-      margin: 0 0 var(--space-1);
-      font-size: clamp(24px, 5vw, 32px);
-      font-weight: 800;
-    }}
-
-    .header p {{ margin: 0; font-size: 14px; opacity: 0.8; }}
-
-    .form-card {{
-      max-width: 480px;
-      margin: 0 auto;
-      padding: var(--space-5) var(--space-3);
-      background: var(--color-card);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-medium);
-      margin-top: -20px;
-      position: relative;
-      border: 1px solid var(--color-card-subtle, #E2E8F0);
-    }}
-
-    .form-group {{ margin-bottom: var(--space-4); }}
-
-    .form-group label {{ display: block; margin-bottom: var(--space-1); font-size: 14px; font-weight: 500; color: var(--color-text); }}
-
-    .input-field {{ width: 100%; padding: var(--space-2) var(--space-3); font-family: "DM Sans", sans-serif; font-size: 15px; border: 1px solid var(--color-text-muted); border-radius: var(--radius-sm); background: #FFFFFF; color: var(--color-text); transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }}
-
-    .input-field:focus {{ outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-subtle); }}
-
-    .input-field::placeholder {{ color: var(--color-text-muted); font-family: "DM Sans", sans-serif; }}
-
-    .textarea-field {{
-      width: 100%; padding: var(--space-2) var(--space-3); min-height: 120px; font-family: "DM Sans", sans-serif; font-size: 15px; border: 1px solid var(--color-text-muted); border-radius: var(--radius-sm); background: #FFFFFF; color: var(--color-text); resize: vertical; transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }}
-
-    .textarea-field:focus {{ outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-subtle); }}
-
-    .save-button {{ width: 100%; background: var(--color-accent); color: #FFFFFF; font-size: 16px; font-weight: 600; padding: var(--space-3) var(--space-4); border: none; border-radius: var(--radius); cursor: pointer; font-family: "DM Sans", sans-serif; margin-top: var(--space-3); transition: background var(--transition-fast), transform var(--transition-fast); }}
-
-    .save-button:hover {{ background: var(--color-accent-hover); }}
-
-    .save-button:active {{ transform: scale(0.98); }}
-
-    .save-button:focus-visible {{ outline: 2px solid #FFFFFF; outline-offset: 2px; }}
-
-    .status-message {{ margin-top: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius); display: none; align-items: center; gap: var(--space-2); }}
-
-    .status-message.success {{ background: rgba(34, 197, 94, 0.1); color: var(--color-success); display: flex; }}
-
-    .status-message.error {{ background: rgba(239, 68, 68, 0.1); color: var(--color-error); display: flex; }}
-
-    .status-message .checkmark { width: 20px; height: 20px; flex-shrink: 0; svg { width: 20px; height: 20px; fill: var(--color-success); }}
-
-    .quick-links { margin-top: var(--space-5); text-align: center; font-size: 14px; color: var(--color-text-muted); }}
-
-    .quick-links a { color: var(--color-primary); text-decoration: none; font-weight: 500; }
-
-    .quick-links a:hover { text-decoration: underline; }
-
-    @media (prefers-reduced-motion: reduce) { { animation: none; } .save-button { transition: none; } }
-
-    html { overflow-x: hidden; }
-    </style>
-    </head>
-
-    <body>
-
-    <div class="header">
-      <h1>Telegram Join Tracker</h1>
-      <p>API Configuration</p>
-    </div>
-
-    <div class="form-card">
-      <h2>API Credentials</h2>
-
-      <div class="status-message" id="statusMsg">
-        <svg class="checkmark" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20 21v2h-2v-2h-3v-2h-2v2H8v2H5v-2H2v2h2v2h3v-2h2v-2zm-5-16v-2h2v2h3v-2h2V5h-2v-2h-3v2h2V3h-2v2h-3zm7 7h2v2h3v-2h2v2h3v-2h2v2h3V8h-2v2h-3zm-5 7h2v2h3v-2h2v2h3v-2h2v2h3V13h-2v2h-3z"/>
-        </svg>
-        <span>Saved successfully!</span>
-      </div>
-      <div class="status-message" id="errorMsg">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M18 18l-1.4-1.4a5.5 5.5 0 0 1 7.8-7.8 5.5 5.5 0 0 1-7.8 7.8L18 18zM5.5 5.5a3.5 3.5 0 0 1 4.9498 0 3.5 3.5 0 0 1 0 4.95 3.5 3.5 0 0 1-3.45 1.3H7.8l-2.158-2.15a3.5 3.5 0 0 1 0-4.95H5.5z"/>
-        </svg>
-        <span>Error: Something went wrong</span>
-      </div>
-
-      <form id="configForm">
-        <div class="form-group">
-          <label for="botToken">BOT_TOKEN (from @BotFather):</label><br>
-          <input type="text" id="botToken" name="BOT_TOKEN" class="input-field"
-            value="{{ env.get('BOT_TOKEN', '') }}">
-        </div>
-
-        <div class="form-group">
-          <label for="channelId">CHANNEL_ID (starts with -100):</label><br>
-          <input type="text" id="channelId" name="CHANNEL_ID" class="input-field"
-            value="{{ env.get('CHANNEL_ID', '') }}">
-        </div>
-
-        <div class="form-group">
-          <label for="pixelId">PIXEL_ID (from Meta Events Manager):</label><br>
-          <input type="text" id="pixelId" name="PIXEL_ID" class="input-field"
-            value="{{ env.get('PIXEL_ID', '') }}">
-        </div>
-
-        <div class="form-group">
-          <label for="capiToken">CAPI_TOKEN (from Conversions API):</label><br>
-          <input type="text" id="capiToken" name="CAPI_TOKEN" class="input-field"
-            value="{{ env.get('CAPI_TOKEN', '') }}">
-        </div>
-
-        <div class="form-group">
-          <label for="publicUrl">PUBLIC_URL (your domain):</label><br>
-          <input type="text" id="publicUrl" name="PUBLIC_URL" class="input-field"
-            value="{{ env.get('PUBLIC_URL', 'https://yourdomain.com') }}">
-        </div>
-
-        <div class="form-group">
-          <label for="webhookSecret">WEBHOOK_SECRET:</label><br>
-          <input type="text" id="webhookSecret" name="WEBHOOK_SECRET" class="input-field"
-            value="{{ env.get('WEBHOOK_SECRET', 'change-me') }}">
-        </div>
-
-        <div class="form-group">
-          <label for="setupKey">SETUP_KEY (for dashboard access):</label><br>
-          <input type="text" id="setupKey" name="SETUP_KEY" class="input-field"
-            value="{{ env.get('SETUP_KEY', 'change-me-too') }}">
-        </div>
-
-        <div class="form-group">
-          <label>
-            <input type="checkbox" id="permanentLinkToggle"
-              name="permanentLinkToggle"
-              {{ 'checked' if permanent_checked else '' }}
-              style="margin-right: 8px; transform: scale(1.2); cursor: pointer;">
-            Permanent Invite Link
-            <span style="font-size: 12px; color: var(--color-text-muted);">(Always same link)</span>
-          </div>
-          <div id="permanentLinkField" style="margin-top: var(--space-2); display: {{ 'block' if permanent_checked else 'none' } } }">
-            <label for="permanentLinkInput">Link:</label>
-            <input type="text" id="permanentLinkInput" name="PERMANENT_INVITE_LINK" class="input-field"
-              value="{{ env.get('PERMANENT_INVITE_LINK', '') }}">
-          </div>
-        </div>
-
-        <button type="submit" class="save-button" id="saveBtn">
-          Save Configuration
-        </button>
-      </form>
-    </div>
-
-    <div class="quick-links">
-      <a href="/">← Return to Landing Page</a>
-      <span>|</span>
-      <a href="/setup?key={{ SETUP_KEY }}">Go to Setup</a>
-    </div>
-
-    <script>
-    /*
-     * Config form handler — single orchestrated moment on submit
-     * Avoids: scattered effects, generic patterns, template chrome
-     */
-
-    document.addEventListener('DOMContentLoaded', function() {
-      const form = document.getElementById('configForm');
-      const saveBtn = document.getElementById('saveBtn');
-      const statusMsg = document.getElementById('statusMsg');
-      const errorMsg = document.getElementById('errorMsg');
-      const permanentLinkToggle = document.getElementById('permanentLinkToggle');
-      const permanentLinkField = document.getElementById('permanentLinkField');
-      const permanentLinkInput = document.getElementById('permanentLinkInput');
-
-      // Toggle permanent link field visibility
-      permanentLinkToggle.addEventListener('change', function() {
-        if (this.checked) {
-          permanentLinkField.style.display = 'block';
-          permanentLinkInput.focus();
-        } else {
-          permanentLinkField.style.display = 'none';
-          permanentLinkInput.value = '';
-        }
-      });
-
-      // Single orchestrated submit — one moment of feedback
-      form.addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        // Disable button during save
-        saveBtn.disabled = true;
-        saveBtn.style.opacity = '0.6';
-        saveBtn.style.cursor = 'not-available';
-
-        // Collect form data
-        const formData = new FormData(form);
-
-        // Fetch save endpoint
-        fetch('/config', {
-          method: 'POST',
-          body: formData
-        })
-        .then(function(response) {
-          if (!response.ok) throw new Error('Network response was not ok');
-          return response.text();
-        })
-        .then(function(text) {
-          // Show success — single moment
-          statusMsg.style.display = 'flex';
-          errorMsg.style.display = 'none';
-
-          // Auto-hide after 4 seconds
-          setTimeout(function() {
-            statusMsg.style.display = 'none';
-            saveBtn.disabled = false;
-            saveBtn.style.opacity = '';
-            saveBtn.style.cursor = '';
-          }, 4000);
-        })
-        .catch(function(err) {
-          console.error('Error:', err);
-          // Show error — single moment
-          errorMsg.style.display = 'flex';
-          statusMsg.style.display = 'none';
-
-          // Auto-hide after 5 seconds
-          setTimeout(function() {
-            errorMsg.style.display = 'none';
-            saveBtn.disabled = false;
-            saveBtn.style.opacity = '';
-            saveBtn.style.cursor = '';
-          }, 5000);
-        });
-      });
-    });
-    </script>
-
-    </body>
-    </html>'''
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
