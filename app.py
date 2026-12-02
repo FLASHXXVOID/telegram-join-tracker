@@ -220,12 +220,13 @@ def webhook():
         with db() as con:
             con.execute("INSERT INTO joins(tg_user_id,invite_link,created,matched,sent_to_meta) VALUES(?,?,?,?,?)",
                 (user_id, link, now, 1 if visit else 0, 1 if sent else 0))
-            con.execute("""INSERT INTO members(tg_user_id,name,username,status,source,requested_at,updated)
-                           VALUES(?,?,?,?,?)
+            con.execute("""INSERT INTO members(tg_user_id,name,username,status,source,requested_at,joined_at,left_at,updated)
+                           VALUES(?,?,?,?,?,?,?,?)
                            ON CONFLICT(tg_user_id) DO UPDATE SET name=excluded.name, username=excluded.username,
-                           status='pending', source=excluded.source, requested_at=excluded.requested_at,
-                           updated=excluded.updated""",
-                        (user_id, full_name(user), user.get("username", ""), status, src, now, now))
+                           status=excluded.status, source=excluded.source,
+                           requested_at=excluded.requested_at, joined_at=COALESCE(excluded.joined_at, members.joined_at),
+                           left_at=COALESCE(excluded.left_at, members.left_at), updated=excluded.updated""",
+                        (user_id, full_name(user), user.get("username", ""), status, src, now, now, now, now))
             log_member(con, user, "requested", src)
         if AUTO_APPROVE:
             requests.post(f"{TG}/approveChatJoinRequest",
@@ -374,18 +375,19 @@ def window_start(tab):
         return today0, now + 1
     return 0, now + 1          # total = all time
 
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok"})
 
 @app.get("/")
 def landing():
     return render_template("index.html", pixel_id=PIXEL_ID)
-
 
 @app.get("/report")
 def report():
     if request.args.get("key") != SETUP_KEY:
         abort(403)
     return render_template("report.html", key=request.args.get("key"))
-
 
 @app.get("/setup")
 def setup():
@@ -398,12 +400,6 @@ def setup():
         "allowed_updates": ["chat_join_request", "chat_member"],
     }, timeout=15)
     return r.json()
-
-
-@app.get("/health")
-def health():
-    return jsonify({"status": "ok"})
-
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
